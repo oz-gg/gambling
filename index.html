@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<title>Totally Legit Casino</title>
+		<style>
+			body{font-family:sans-serif;text-align:center;background:#111;color:#eee}
+			button{padding:10px 20px;font-size:18px;margin:10px}
+		</style>
+	</head>
+<body>
+
+	<h1>Totally Legit Casino</h1>
+	<p>Balance: <span id="bal"></span> ZGC</p>
+	<button onclick="gamble()">Roll Dice (bet 10)</button>
+	<button onclick="reset()" id="reset">Reset (0)</button>
+	<p id="result"></p>
+
+	<script>
+		let resetClicks = 0;
+		let balance = Number(localStorage.getItem("balance")) || 100;
+
+		function update() {
+			document.getElementById("bal").textContent = balance;
+			localStorage.setItem("balance", balance);
+		}
+
+		function gamble() {
+			if(balance < 10){
+			document.getElementById("result").textContent="You're broke. Touch grass.";
+			return;
+			}
+
+			balance -= 10;
+
+			let roll = Math.floor(Math.random()*6)+1;
+
+			if (roll >= 5) {
+			balance += 30;
+			document.getElementById("result").textContent="Rolled "+roll+" → You won 30!";
+			}else{
+			document.getElementById("result").textContent="Rolled "+roll+" → You lost.";
+			}
+
+			update();
+		}
+
+		function reset() {
+			resetClicks += 1;
+			document.getElementById("reset").textContent = "Reset ("+resetClicks+")";
+			if (resetClicks >= 10) {
+				balance = 100;
+				update();
+				resetClicks = 0;
+				document.getElementById("reset").textContent = "Reset ("+resetClicks+")";
+			}
+		}
+
+		update();
+
+		if ("serviceWorker" in navigator) {
+			navigator.serviceWorker.register("sw.js");
+		}
+	</script>
+
+	</body>
+</html>
